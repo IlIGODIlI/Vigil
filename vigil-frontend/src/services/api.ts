@@ -1,5 +1,5 @@
 import type { ApiError } from '../types';
-import { getAccessToken } from '../auth/msal';
+import { getIdToken } from '../auth/msal';
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
@@ -101,24 +101,17 @@ export async function request<T>(
     >),
   };
 
-  /*
-   * Microsoft Entra access token.
-   *
-   * Existing email/password authentication
-   * does not set this token, so it remains
-   * unaffected.
-   */
-  const accessToken =
-    getAccessToken();
+  const idToken = await getIdToken();
 
   if (
-    accessToken &&
+    idToken &&
     !mergedHeaders.Authorization
   ) {
     mergedHeaders.Authorization =
-      `Bearer ${accessToken}`;
+      `Bearer ${idToken}`;
   }
 
+  // Only believed by a backend in development mode (ALLOW_UNVERIFIED_REVIEWER)
   if (!mergedHeaders['X-Reviewer-Login']) {
     mergedHeaders['X-Reviewer-Login'] = 'vigil-reviewer';
   }

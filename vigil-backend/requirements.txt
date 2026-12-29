@@ -16,4 +16,3 @@ tree-sitter-typescript
 tree-sitter-java
 pytest
 pytest-asyncio
-openai

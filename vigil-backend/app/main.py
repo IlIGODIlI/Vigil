@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.analyses import router as analyses_router
@@ -19,6 +19,7 @@ from app.api.v1.sync import router as sync_router
 from app.api.v1.context import router as context_router
 from app.api.v1.reviews import router as reviews_router
 from app.api.v1.security_assumptions import router as security_assumptions_router
+from app.core.auth import get_current_reviewer
 from app.core.config import settings
 from app.core.exception_handlers import vigil_exception_handler
 from app.core.exceptions import VigilException
@@ -70,20 +71,23 @@ def read_root() -> dict[str, str]:
 # Register API v1 Routers under /api/v1
 api_v1_prefix = "/api/v1"
 
-app.include_router(auth_router, prefix=api_v1_prefix)
-app.include_router(repositories_router, prefix=api_v1_prefix)
-app.include_router(pull_requests_router, prefix=api_v1_prefix)
-app.include_router(analyses_router, prefix=api_v1_prefix)
-app.include_router(commits_router, prefix=api_v1_prefix)
-app.include_router(reviews_router, prefix=api_v1_prefix)
-app.include_router(security_assumptions_router, prefix=api_v1_prefix)
+# Everything needs a reviewer except the health check and the webhook, which checks GitHub's signature
+signed_in = [Depends(get_current_reviewer)]
+
+app.include_router(auth_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(repositories_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(pull_requests_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(analyses_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(commits_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(reviews_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(security_assumptions_router, prefix=api_v1_prefix, dependencies=signed_in)
 # Phase 6: findings_queue BEFORE findings to avoid /findings/queue matching /{id}
-app.include_router(findings_queue_router, prefix=api_v1_prefix)
-app.include_router(findings_router, prefix=api_v1_prefix)
-app.include_router(finding_verification_router, prefix=api_v1_prefix)
-app.include_router(review_queue_router, prefix=api_v1_prefix)
+app.include_router(findings_queue_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(findings_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(finding_verification_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(review_queue_router, prefix=api_v1_prefix, dependencies=signed_in)
 app.include_router(github_router, prefix=api_v1_prefix)
-app.include_router(github_status_router, prefix=api_v1_prefix)
-app.include_router(sync_router, prefix=api_v1_prefix)
-app.include_router(context_router, prefix=api_v1_prefix)
+app.include_router(github_status_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(sync_router, prefix=api_v1_prefix, dependencies=signed_in)
+app.include_router(context_router, prefix=api_v1_prefix, dependencies=signed_in)
 app.include_router(health_router, prefix=api_v1_prefix)

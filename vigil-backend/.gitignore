@@ -5,3 +5,8 @@ __pycache__/
 .env
 secrets/
 *.pem
+
+# Local data
+*.db
+vigil_data/
+routes.txt

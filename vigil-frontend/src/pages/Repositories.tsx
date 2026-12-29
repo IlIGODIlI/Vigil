@@ -481,7 +481,8 @@ function ConnectRepository() {
   const toggle = (name: string) => {
     setSelected(current => {
       const next = new Set(current);
-      next.has(name) ? next.delete(name) : next.add(name);
+      if (next.has(name)) next.delete(name);
+      else next.add(name);
       return next;
     });
   };

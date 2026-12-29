@@ -15,7 +15,7 @@ from app.models.repository import Repository
 from app.models.review import Review, ReviewStatus
 from app.models.user import User
 
-client = TestClient(app)
+client = TestClient(app, headers={"X-Reviewer-Login": "test-reviewer"})
 
 
 def test_read_root():
@@ -34,7 +34,7 @@ def test_health_check():
 def test_auth_me():
     response = client.get("/api/v1/me")
     assert response.status_code == 200
-    assert response.json()["service"] == "auth"
+    assert response.json()["username"] == "test-reviewer"
 
 
 def test_list_repositories():

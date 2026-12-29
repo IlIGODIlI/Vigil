@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     GITHUB_API_BASE_URL: str = "https://api.github.com"
     REVIEWER_IDENTITY_HMAC_SECRET: str = ""
 
+    # Sign-in. See app/core/auth.py.
+    ENTRA_TENANT_ID: str = ""
+    ENTRA_CLIENT_ID: str = ""
+    ALLOW_UNVERIFIED_REVIEWER: bool = False
+
     # CORS configuration - default to open for local development
     CORS_ORIGINS: list[str] = ["*"]
 

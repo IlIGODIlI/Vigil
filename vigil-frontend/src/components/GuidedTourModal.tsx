@@ -119,7 +119,7 @@ export default function GuidedTourModal({ onClose }: GuidedTourModalProps) {
       width: rect.width + padding * 2,
       height: rect.height + padding * 2,
     });
-  }, [current.target, isAiStep, phase]);
+  }, [current.target, phase]);
 
   useLayoutEffect(() => {
     if (phase !== 'tour') return;

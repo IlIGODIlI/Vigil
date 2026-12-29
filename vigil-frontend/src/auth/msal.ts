@@ -49,13 +49,21 @@ export function ensureMsalInitialized(): Promise<void> {
   return initPromise;
 }
 
-// Stores the current Microsoft access token only in memory.
-let currentAccessToken: string | null = null;
+/**
+ * The ID token for our API, or null when nobody signed in with Microsoft.
+ * MSAL returns its cached token and renews it shortly before it expires.
+ */
+export async function getIdToken(): Promise<string | null> {
+  if (!isEntraConfigured) return null;
 
-export function getAccessToken(): string | null {
-  return currentAccessToken;
-}
+  await ensureMsalInitialized();
+  const account = msalInstance.getActiveAccount();
+  if (!account) return null;
 
-export function setAccessToken(token: string | null): void {
-  currentAccessToken = token;
+  try {
+    const result = await msalInstance.acquireTokenSilent({ ...loginRequest, account });
+    return result.idToken;
+  } catch {
+    return null; // the API answers 401 and the user signs in again
+  }
 }

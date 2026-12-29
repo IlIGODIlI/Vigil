@@ -14,7 +14,6 @@ import {
   isEntraConfigured,
   loginRequest,
   msalInstance,
-  setAccessToken,
 } from './msal';
 
 import { authService } from '../services/authService';
@@ -101,15 +100,6 @@ export function AuthProvider({
         if (account) {
           msalInstance.setActiveAccount(account);
 
-          const tokenResult =
-            redirectResult ??
-            (await msalInstance.acquireTokenSilent({
-              ...loginRequest,
-              account,
-            }));
-
-          setAccessToken(tokenResult.accessToken);
-
           /*
            * Get the logged-in user from SecurePR backend.
            */
@@ -185,6 +175,12 @@ export function AuthProvider({
 
   const signIn = useCallback(
     async (email: string, password: string) => {
+      if (isEntraConfigured) {
+        // This form checks no password. It only exists for local demos.
+        setError('Please use Microsoft sign-in.');
+        return;
+      }
+
       if (!email.trim() || !password) {
         setError(
           'Enter your email and password to continue.'
@@ -216,6 +212,12 @@ export function AuthProvider({
       email: string,
       password: string
     ) => {
+      if (isEntraConfigured) {
+        // This form checks no password. It only exists for local demos.
+        setError('Please use Microsoft sign-in.');
+        return;
+      }
+
       if (!name.trim() || !email.trim() || !password) {
         setError(
           'Complete all fields to create your account.'
@@ -276,8 +278,6 @@ export function AuthProvider({
 
     setUser(null);
     setError('');
-
-    setAccessToken(null);
 
     const activeMicrosoftAccount =
       isEntraConfigured
